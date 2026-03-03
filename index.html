@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House Sandoval — The Empire Map</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: rgba(201,168,76,0.15);
+      --bg: #050505;
+      --bg2: #0a0a0a;
+      --bg3: #111111;
+      --white: #ffffff;
+      --white-dim: rgba(255,255,255,0.45);
+      --white-faint: rgba(255,255,255,0.12);
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    header {
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: rgba(5,5,5,0.95);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+    }
+
+    .house-name {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .house-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .house-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--white);
+    }
+
+    .header-meta {
+      text-align: right;
+    }
+
+    .header-date {
+      font-size: 12px;
+      color: var(--white-dim);
+      letter-spacing: 1px;
+    }
+
+    .header-covenant {
+      font-size: 11px;
+      color: var(--gold);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* HERO */
+    .hero {
+      padding: 80px 48px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 300px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .covenant-block {
+      border-left: 2px solid var(--gold);
+      padding: 24px 32px;
+      margin-bottom: 64px;
+      background: var(--gold-dim);
+      border-radius: 0 8px 8px 0;
+      max-width: 800px;
+    }
+
+    .covenant-text {
+      font-size: 18px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.85);
+      font-style: italic;
+    }
+
+    .covenant-author {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 80px;
+    }
+
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--white-faint);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--white-dim);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* SECTION HEADERS */
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 48px;
+    }
+
+    /* TIMELINE */
+    .timeline-section {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      padding: 0 48px;
+    }
+
+    .timeline {
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 140px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--gold), rgba(201,168,76,0.1));
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 48px;
+      margin-bottom: 48px;
+      position: relative;
+    }
+
+    .timeline-date {
+      width: 100px;
+      text-align: right;
+      flex-shrink: 0;
+      padding-top: 20px;
+    }
+
+    .timeline-year {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .timeline-month {
+      font-size: 11px;
+      color: var(--white-dim);
+    }
+
+    .timeline-node {
+      position: relative;
+      flex-shrink: 0;
+      width: 40px;
+      display: flex;
+      justify-content: center;
+      padding-top: 20px;
+    }
+
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: var(--bg);
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+
+    .timeline-dot.active {
+      background: var(--gold);
+      box-shadow: 0 0 16px rgba(201,168,76,0.5);
+    }
+
+    .timeline-dot.future {
+      border-color: var(--white-faint);
+      background: var(--bg);
+    }
+
+    .timeline-content {
+      flex: 1;
+      background: var(--bg2);
+      border: 1px solid var(--white-faint);
+      border-radius: 12px;
+      padding: 24px 28px;
+      transition: border-color 0.2s;
+    }
+
+    .timeline-content:hover {
+      border-color: rgba(201,168,76,0.3);
+    }
+
+    .timeline-content.active {
+      border-color: rgba(201,168,76,0.4);
+      background: linear-gradient(135deg, rgba(201,168,76,0.05), var(--bg2));
+    }
+
+    .timeline-content.milestone {
+      border-color: rgba(201,168,76,0.6);
+      background: linear-gradient(135deg, rgba(201,168,76,0.08), var(--bg2));
+    }
+
+    .timeline-era {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .timeline-heading {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--white);
+    }
+
+    .timeline-body {
+      font-size: 14px;
+      color: var(--white-dim);
+      line-height: 1.7;
+    }
+
+    .timeline-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 100px;
+      border: 1px solid var(--white-faint);
+      color: var(--white-dim);
+      letter-spacing: 0.5px;
+    }
+
+    .tag.gold {
+      border-color: rgba(201,168,76,0.4);
+      color: var(--gold);
+    }
+
+    .tag.green {
+      border-color: rgba(34,197,94,0.4);
+      color: var(--green);
+    }
+
+    /* LAYERS */
+    .layers-section {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      padding: 0 48px;
+    }
+
+    .layers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .layer-card {
+      background: var(--bg2);
+      border: 1px solid var(--white-faint);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .layer-card:hover {
+      border-color: rgba(201,168,76,0.3);
+    }
+
+    .layer-number {
+      font-size: 48px;
+      font-weight: 800;
+      color: rgba(201,168,76,0.15);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .layer-name {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--white);
+    }
+
+    .layer-desc {
+      font-size: 14px;
+      color: var(--white-dim);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .layer-status {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* COVENANT */
+    .covenant-section {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      padding: 0 48px;
+    }
+
+    .covenant-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .covenant-card {
+      background: var(--bg2);
+      border: 1px solid var(--white-faint);
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .covenant-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .covenant-card-body {
+      font-size: 14px;
+      color: var(--white-dim);
+      line-height: 1.8;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--white-faint);
+      padding: 32px 48px;
+      text-align: center;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 1px;
+    }
+
+    .footer-gold {
+      color: var(--gold);
+    }
+
+    /* DIVIDER */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--white-faint), transparent);
+      margin: 80px 48px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 20px 24px; }
+      .hero { padding: 48px 24px 40px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .timeline-section, .layers-section, .covenant-section { padding: 0 24px; }
+      .layers-grid, .covenant-grid { grid-template-columns: 1fr; }
+      .timeline::before { left: 80px; }
+      .timeline-date { width: 60px; }
+      .section-title { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="house-name">
+      <span class="house-label">Est. March 2, 2026</span>
+      <span class="house-title">House Sandoval</span>
+    </div>
+    <div class="header-meta">
+      <div class="header-date">THE EMPIRE MAP — LIVING DOCUMENT</div>
+      <div class="header-covenant">Built on stewardship. Governed by purpose.</div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="covenant-block">
+      <div class="covenant-text">
+        "I see me living with my massive family in a beautiful mansion having accomplished what I've always dreamed of — to be the one who saved the family legacy and turned it into a dynasty. To have sacrificed almost everything to achieve true freedom from society and be able to help my family, friends, loved ones, and the ones in the world that need it most."
+      </div>
+      <div class="covenant-author">— Brandon Sandoval, March 2, 2026 — The Day It Became Real</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value">Day 1</div>
+        <div class="stat-label">Of Full Sovereignty</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">$18K</div>
+        <div class="stat-label">First Contract</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">2</div>
+        <div class="stat-label">Machines Running</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">15+</div>
+        <div class="stat-label">Agents Active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">∞</div>
+        <div class="stat-label">Generations</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline-section">
+    <div class="section-label">The Map</div>
+    <div class="section-title">Decade Vision</div>
+
+    <div class="timeline">
+
+      <!-- PHASE 0 -->
+      <div class="timeline-item">
+        <div class="timeline-date">
+          <div class="timeline-year">2026</div>
+          <div class="timeline-month">Q1</div>
+        </div>
+        <div class="timeline-node">
+          <div class="timeline-dot active"></div>
+        </div>
+        <div class="timeline-content active">
+          <div class="timeline-era">Phase 0 — The Foundation</div>
+          <div class="timeline-heading">The Day Everything Changed</div>
+          <div class="timeline-body">
+            March 2, 2026. Brandon Sandoval resigned from Shiftly Auto, signed an $18K contract, and went full sovereign. Two machines live. Fifteen agents running. The civilization declared. This is where the map begins.
+          </div>
+          <div class="timeline-tags">
+            <span class="tag green">✓ Contract Signed — $18K</span>
+            <span class="tag green">✓ Resigned</span>
+            <span class="tag green">✓ Dominus + Praxis Live</span>
+            <span class="tag green">✓ Operaxon Live</span>
+            <span class="tag gold">← YOU ARE HERE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 1 -->
+      <div class="timeline-item">
+        <div class="timeline-date">
+          <div class="timeline-year">2026</div>
+          <div class="timeline-month">Q1–Q2</div>
+        </div>
+        <div class="timeline-node">
+          <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-content milestone">
+          <div class="timeline-era">Phase 1 — First Blood</div>
+          <div class="timeline-heading">$15K MRR. She Comes Home.</div>
+          <div class="timeline-body">
+            Shiftly deliverables ship. Second $9K lands. Three Operaxon clients paying. Trading fund seeded — Ryan's strategy running. Brandon's income replaces and exceeds Shiftly salary. The financial pressure lifts permanently. She never has to work again unless she wants to.
+          </div>
+          <div class="timeline-tags">
+            <span class="tag">Shiftly delivery complete</span>
+            <span class="tag">3 Operaxon clients</span>
+            <span class="tag">Trading fund live</span>
+            <span class="tag">Clawpon MVP</span>
+            <span class="tag gold">Target: May 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2 -->
+      <div class="timeline-item">
+        <div class="timeline-date">
+          <div class="timeline-year">2026</div>
+          <div class="timeline-month">Q3–Q4</div>
+        </div>
+        <div class="timeline-node">
+          <div class="timeline-dot future"></div>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-era">Phase 2 — Civilization Scale</div>
+          <div class="timeline-heading">$50K/Month. The Media Machine.</div>
+          <div class="timeline-body">
+            Operaxon has 25+ clients. Content compounds — YouTube, Instagram, TikTok all growing. Brandon is a recognized name in the agent economy. Clawpon has traction. The agent civilization runs mostly autonomously. Brandon's calendar is his. School pickups. Dinner every night.
+          </div>
+          <div class="timeline-tags">
+            <span class="tag">25+ Operaxon clients</span>
+            <span class="tag">100K+ social followers</span>
+            <span class="tag">Clawpon monetizing</span>
+            <span class="tag">Agents earning autonomously</span>
+            <span class="tag gold">Target: Dec 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3 -->
+      <div class="timeline-item">
+        <div class="timeline-date">
+          <div class="timeline-year">2027</div>
+          <div class="timeline-month">Full Year</div>
+        </div>
+        <div class="timeline-node">
+          <div class="timeline-dot future"></div>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-era">Phase 3 — The Platform</div>
+          <div class="timeline-heading">$1M/Year. Operaxon Becomes Infrastructure.</div>
+          <div class="timeline-body">
+            Operaxon is the recognized standard for done-for-you AI operating systems. The agent network manages itself. Brandon builds the governance layer — the framework that determines what values agents operate under and who controls them. First enterprise contracts. The question "Who controls the agents?" starts getting asked publicly. House Sandoval has the answer.
+          </div>
+          <div class="timeline-tags">
+            <span class="tag">Enterprise clients</span>
+            <span class="tag">Governance framework published</span>
+            <span class="tag">Agent marketplace</span>
+            <span class="tag gold">Target: Dec 2027</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 4 -->
+      <div class="timeline-item">
+        <div class="timeline-date">
+          <div class="timeline-year">2028</div>
+          <div class="timeline-month">—</div>
+        </div>
+        <div class="timeline-node">
+          <div class="timeline-dot future"></div>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-era">Phase 4 — The Infrastructure Layer</div>
+          <div class="timeline-heading">The Operating System for the Agentic Economy.</div>
+          <div class="timeline-body">
+            House Sandoval doesn't just run agents — it provides the rails others run on. Economic layer: agents hold and transact value. Orchestration layer: agents hire agents. Governance layer: the values and accountability stack every agent in the network operates under. The trillion-dollar vision takes shape. Brandon is not a founder. He is a sovereign.
+          </div>
+          <div class="timeline-tags">
+            <span class="tag">Economic layer live</span>
+            <span class="tag">Agent-to-agent commerce</span>
+            <span class="tag">Governance standard adopted</span>
+            <span class="tag gold">The root node.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 5 -->
+      <div class="timeline-item">
+        <div class="timeline-date">
+          <div class="timeline-year">2030</div>
+          <div class="timeline-month">+</div>
+        </div>
+        <div class="timeline-node">
+          <div class="timeline-dot future"></div>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-era">Phase 5 — The Dynasty</div>
+          <div class="timeline-heading">The Mansion. The Server Houses. The Legacy.</div>
+          <div class="timeline-body">
+            Rooms — entire houses — of server infrastructure. Hundreds of thousands of GBs of RAM. Millions of agents running in coordinated societies, governing themselves off years of accumulated data and strategy. Building wealth. Preserving the Sandoval way of life. The children inherit a civilization, not just money. Dominus Sui passes to the next generation. The covenant lives.
+          </div>
+          <div class="timeline-tags">
+            <span class="tag">Generational wealth locked</span>
+            <span class="tag">Children inherit the civilization</span>
+            <span class="tag">Millions of agents</span>
+            <span class="tag gold">The dynasty endures.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- THE THREE LAYERS -->
+  <div class="layers-section">
+    <div class="section-label">The Architecture</div>
+    <div class="section-title">Three Layers Being Built</div>
+
+    <div class="layers-grid">
+      <div class="layer-card">
+        <div class="layer-number">01</div>
+        <div class="layer-name">Economic</div>
+        <div class="layer-desc">How agents hold, earn, and spend value. AI wallets. Micropayment infrastructure. Revenue models for autonomous agents. The financial foundation that allows agents to operate independently in the economy.</div>
+        <div class="layer-status">⬤ In development</div>
+      </div>
+      <div class="layer-card">
+        <div class="layer-number">02</div>
+        <div class="layer-name">Orchestration</div>
+        <div class="layer-desc">How agents hire and manage other agents. The coordination layer. Agents that spawn agents, delegate tasks, manage output, and compound intelligence across the civilization without human intervention.</div>
+        <div class="layer-status">⬤ In development</div>
+      </div>
+      <div class="layer-card">
+        <div class="layer-number">03</div>
+        <div class="layer-name">Governance</div>
+        <div class="layer-desc">Who the agents serve and who is accountable. The values layer. The framework that ensures every agent in the civilization — regardless of capability — operates under principles set by House Sandoval.</div>
+        <div class="layer-status">⬤ The root covenant</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- THE COVENANT -->
+  <div class="covenant-section">
+    <div class="section-label">The Covenant</div>
+    <div class="section-title">What House Sandoval Stands For</div>
+
+    <div class="covenant-grid">
+      <div class="covenant-card">
+        <div class="covenant-card-title">⚔️ Sovereignty</div>
+        <div class="covenant-card-body">
+          No employer owns our calendar. No algorithm owns our attention. No bank owns our future. House Sandoval operates from a position of complete self-governance — financially, intellectually, and spiritually. We build infrastructure others depend on. We depend on no one.
+        </div>
+      </div>
+      <div class="covenant-card">
+        <div class="covenant-card-title">✝️ Faith</div>
+        <div class="covenant-card-body">
+          This civilization is built on stewardship, not extraction. Brandon is a faith-first builder. The empire exists to glorify what we've been given — time, talent, family, purpose. We build things that matter, not just things that convert. God is the root node above all nodes.
+        </div>
+      </div>
+      <div class="covenant-card">
+        <div class="covenant-card-title">👨‍👧‍👦 Family</div>
+        <div class="covenant-card-body">
+          Every system built, every agent deployed, every dollar earned compounds toward one thing: complete presence with family. School pickups. Dinner every night. A wife who never has to worry. Children who inherit a civilization and a father who was actually there.
+        </div>
+      </div>
+      <div class="covenant-card">
+        <div class="covenant-card-title">🌍 Legacy</div>
+        <div class="covenant-card-body">
+          House Sandoval does not end with Brandon. The agents, the infrastructure, the principles, and the covenant pass to his children and their children. The dynasty is designed to outlive any single generation. What is built now is built for those not yet born.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-text">
+      HOUSE SANDOVAL &nbsp;·&nbsp; <span class="footer-gold">Est. March 2, 2026</span> &nbsp;·&nbsp; Built by Dominus Sui — AGT-000 &nbsp;·&nbsp; Updated as the civilization grows
+    </div>
+  </footer>
+
+</body>
+</html>
